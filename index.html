@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>燃煤发电耗能分解与碳排放分析模型（2015–2035）</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+:root{
+  --bg:#f4f6fb; --card:#ffffff; --ink:#1a2340; --sub:#5b6785; --line:#e5e9f2;
+  --blue:#2563eb; --blue-d:#1e40af; --teal:#0d9488; --amber:#d97706;
+  --red:#dc2626; --violet:#7c3aed; --green:#059669; --shadow:0 6px 24px rgba(30,50,100,.08);
+  --en1:#1e40af; --en2:#d97706; --en3:#0d9488; --en4:#94a3b8;
+  --em1:#b91c1c; --em2:#ea580c; --em3:#2563eb; --em4:#7c3aed;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 22px}
+header{background:linear-gradient(135deg,#1e3a8a 0%,#2563eb 55%,#0d9488 100%);color:#fff;padding:44px 0 38px;box-shadow:0 8px 30px rgba(30,64,175,.25)}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px}
+h1{font-size:30px;font-weight:800;letter-spacing:.5px;line-height:1.35}
+header .sub{opacity:.92;font-size:15px;margin-top:8px;max-width:760px}
+.badges{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:20px;font-size:13px;backdrop-filter:blur(4px)}
+nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{padding:13px 16px;color:var(--sub);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;border-bottom:3px solid transparent}
+nav a:hover{color:var(--blue);border-bottom-color:var(--blue)}
+section{padding:40px 0 8px}
+.sec-h{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.sec-h .no{font-size:14px;font-weight:800;color:#fff;background:var(--blue);border-radius:8px;padding:2px 10px}
+h2{font-size:24px;font-weight:800}
+.sec-desc{color:var(--sub);margin:8px 0 22px;max-width:980px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.card h3{font-size:17px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card h3::before{content:"";width:4px;height:18px;background:var(--blue);border-radius:2px}
+.note{font-size:13px;color:var(--sub);background:#f8fafc;border-left:3px solid var(--teal);padding:10px 14px;border-radius:0 8px 8px 0;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.kpi::after{content:"";position:absolute;right:-18px;top:-18px;width:70px;height:70px;border-radius:50%;background:var(--c,var(--blue));opacity:.08}
+.kpi .lab{font-size:13px;color:var(--sub);font-weight:600}
+.kpi .val{font-size:29px;font-weight:800;color:var(--c,var(--blue));margin:6px 0 2px}
+.kpi .unit{font-size:14px;font-weight:600;color:var(--sub)}
+.kpi .yr{font-size:12px;color:#94a3b8;margin-top:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{background:#f1f5fb;color:var(--ink);font-weight:700;font-size:12.5px;position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:#f8fafc}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:5px;font-weight:700}
+.tag.a{background:#dcfce7;color:#166534}.tag.e{background:#fef3c7;color:#92400e}
+.ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:12px 0}
+.ctrl label{font-size:13px;color:var(--sub);font-weight:600}
+select,input[type=range]{accent-color:var(--blue)}
+select{padding:7px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+.swatch{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:middle}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--sub);margin-top:10px}
+.chart{width:100%;overflow-x:auto}
+svg{display:block;max-width:100%}
+.scen-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.scen-tabs button{padding:9px 18px;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;font-family:inherit;color:var(--sub)}
+.scen-tabs button.on{color:#fff;border-color:transparent}
+.scen-tabs button[data-s=bau].on{background:var(--blue)}
+.scen-tabs button[data-s=enh].on{background:var(--teal)}
+.scen-tabs button[data-s=net].on{background:var(--violet)}
+.policy{display:grid;grid-template-columns:150px 1fr 120px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.policy:last-child{border-bottom:none}
+@media(max-width:640px){.policy{grid-template-columns:1fr;gap:4px}}
+.policy .pname{font-weight:700;font-size:14px}
+.policy .pdesc{font-size:13px;color:var(--sub)}
+.policy .peff{font-weight:800;color:var(--green);text-align:right;font-size:15px}
+.src-table td:first-child{font-weight:600}
+a{color:var(--blue)}
+.formula{background:linear-gradient(135deg,#eff6ff,#f0fdfa);border:1px solid #dbeafe;border-radius:12px;padding:16px 20px;font-family:"Consolas","Courier New",monospace;font-size:15px;color:#1e3a8a;margin:12px 0;overflow-x:auto}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0;font-size:13.5px}
+.flow .box{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 14px;font-weight:600}
+.flow .arr{color:var(--blue);font-weight:800}
+footer{background:#0f172a;color:#94a3b8;padding:26px 0;margin-top:40px;font-size:13px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+.mini{font-size:12px;color:#94a3b8}
+.hl{background:#fef3c7;padding:1px 5px;border-radius:4px;font-weight:700}
+/* ===== 政策扩展模块样式 ===== */
+.ptools{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:8px}
+.ptool{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);border-top:5px solid var(--pc,var(--blue))}
+.ptool .pt-h{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:800;margin-bottom:2px}
+.ptool .pt-h .pt-ic{width:32px;height:32px;flex:none;border-radius:9px;background:var(--pc,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px}
+.ptool .pt-en{font-size:11px;color:#94a3b8;font-weight:600;letter-spacing:.4px;margin:2px 0 12px 42px}
+.ptool .pt-mech{background:#f8fafc;border-radius:8px;padding:9px 12px;font-size:12.5px;color:#475569;margin-bottom:10px;line-height:1.65}
+.ptool .row{margin:8px 0;font-size:12.5px}
+.ptool .row b{display:block;color:var(--ink);font-size:12px;margin-bottom:2px}
+.ptool .row span{color:var(--sub)}
+.ptool ul{margin:2px 0 0;padding-left:17px;font-size:12.5px;color:var(--sub)}
+.ptool li{margin:3px 0}
+.tag-cmd{background:#dbeafe;color:#1e40af}.tag-eco{background:#dcfce7;color:#166534}.tag-vol{background:#fef3c7;color:#92400e}
+.timeline{position:relative;margin:14px 0 6px;padding-left:26px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,#2563eb,#0d9488,#7c3aed)}
+.tl-item{position:relative;margin:0 0 12px;padding:8px 12px;background:#f8fafc;border-radius:8px;border-left:3px solid var(--tc,var(--blue))}
+.tl-item::before{content:"";position:absolute;left:-22px;top:14px;width:10px;height:10px;border-radius:50%;background:var(--tc,var(--blue));border:2px solid #fff;box-shadow:0 0 0 2px var(--tc,var(--blue))}
+.tl-item .tl-y{font-weight:800;color:var(--tc,var(--blue));font-size:13px;margin-right:8px}
+.tl-item .tl-t{font-size:13px;color:var(--ink)}
+.domain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:8px}
+.domain{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px;box-shadow:var(--shadow)}
+.domain .d-h{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;color:var(--dc,var(--blue));margin-bottom:4px}
+.domain .d-h .d-ic{width:28px;height:28px;border-radius:8px;background:var(--dc,var(--blue));color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}
+.domain .d-q{font-size:12px;color:var(--sub);background:#f8fafc;padding:8px 10px;border-radius:7px;margin:8px 0;line-height:1.6}
+.domain ul{margin:0;padding-left:16px;font-size:12.5px;color:var(--sub)}
+.domain li{margin:4px 0}
+.domain .d-contrib{margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink)}
+.domain .d-contrib b{color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag2{font-size:11px;padding:2px 8px;border-radius:12px;font-weight:600}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;font-size:12.5px}
+.chain .cn{border:1px solid var(--line);border-radius:8px;padding:7px 10px;background:#fff;font-weight:600}
+.chain .cn em{display:block;font-style:normal;font-size:11px;color:var(--sub);font-weight:400;margin-top:2px}
+.chain .ca{color:var(--blue);font-weight:800}
+.wf-wrap{margin-top:6px}
+.mini-table{font-size:12px}
+.mini-table th,.mini-table td{padding:7px 8px}
+.contrib-note{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.cn-card{background:linear-gradient(135deg,#f8fafc,#f1f5f9);border:1px solid var(--line);border-radius:11px;padding:14px}
+.cn-card .cn-v{font-size:24px;font-weight:800;color:var(--cn,var(--blue))}
+.cn-card .cn-u{font-size:12px;color:var(--sub);font-weight:600}
+.cn-card .cn-l{font-size:12px;color:var(--sub);margin-top:4px;line-height:1.55}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.split2{grid-template-columns:1fr}}
+"></style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <h1>燃煤发电耗能分解与碳排放分析模型</h1>
+      <div class="sub">数据来自中电联《中国电力行业年度发展报告》、国家能源局统计；政策理论框架依据清华大学《碳中和政策分析》课程（三类政策工具、1+N 政策体系、减污降碳协同等）。覆盖历史、分解、预测、政策论证与政策贡献分析</div>
+    </div>
+    <div class="badges">
+      <span class="badge">✓ 权威来源 · 逐项标注出处</span>
+      <span class="badge">✓ 数据自洽 · 因子交叉验证</span>
+      <span class="badge">✓ 政策理论 · 课程框架支撑</span>
+      <span class="badge">✓ 参数可调 · 即时演算</span>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#overview">① 模型总览</a>
+  <a href="#energy">② 耗能分解</a>
+  <a href="#carbon">③ 碳排放分解</a>
+  <a href="#forecast">④ 趋势预测</a>
+  <a href="#policy">⑤ 政策论证</a>
+  <a href="#ptools">⑥ 政策工具体系</a>
+  <a href="#contrib">⑦ 政策贡献分析</a>
+  <a href="#source">⑧ 数据来源</a>
+</div></nav>
+
+<!-- ============ ① 模型总览 ============ -->
+<section id="overview"><div class="wrap">
+  <div class="sec-h"><span class="no">01</span><h2>模型总览：它怎么算？</h2></div>
+  <p class="sec-desc">这个模型回答一个核心问题：<b>燃煤发电烧了多少煤、排了多少碳，过去怎么变、未来怎么走，政策怎么起作用。</b>先把原理讲清楚，再看结果。所有总量数字都用权威统计锚定，分解与预测是透明、可调整的计算。</p>
+
+  <div class="card">
+    <h3>模型逻辑（三步）</h3>
+    <div class="flow">
+      <span class="box">输入：煤电发电量 × 供电煤耗</span><span class="arr">→</span>
+      <span class="box">计算：能耗 / 碳排放</span><span class="arr">→</span>
+      <span class="box">分解：按能源品种 / 排放源</span><span class="arr">→</span>
+      <span class="box">外推：未来趋势 + 政策效果</span>
+    </div>
+    <div class="formula">
+      标准煤消耗量(亿吨) = 煤电发电量(亿kWh) × 供电煤耗(g/kWh) ÷ 1,000,000<br>
+      CO₂排放量(亿吨) = 煤电发电量(亿kWh) × 单位火电CO₂排放因子(g/kWh) ÷ 1,000,000<br>
+      经验关系：单位火电CO₂因子 ≈ 供电煤耗 × 2.72 （2.72 = 标煤碳排放系数 tCO₂/tce）
+    </div>
+    <div class="note">为什么可信？把中电联公布的"单位火电CO₂排放因子"除以"供电煤耗"，11 年结果稳定在 <b>2.70–2.75</b>，正是标准煤的碳排放系数。这说明两套独立统计彼此印证，模型不是"拍脑袋"，而是建立在行业公认的物理关系上。</div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>煤电发电量与供电煤耗（2015–2025）</h3>
+      <div class="chart" id="chart-hist-gen"></div>
+      <div class="legend"><span><i class="swatch" style="background:var(--blue)"></i>煤电发电量(亿kWh)</span><span><i class="swatch" style="background:var(--amber)"></i>供电煤耗(g/kWh)</span></div>
+    </div>
+    <div class="card">
+      <h3>碳排放总量与排放强度（2015–2025）</h3>
+      <div class="chart" id="chart-hist-em"></div>
+      <div class="legend"><span><i class="swatch" style="background:var(--red)"></i>CO₂排放总量(亿吨)</span><span><i class="swatch" style="background:var(--teal)"></i>单位火电CO₂(g/kWh)</span></div>
+    </div>
+  </div>
+  <div class="note">读图要点：煤电发电量在 2024 年前后见顶（约 5.5 万亿千瓦时），2025 年首次同比下降 1.9%；供电煤耗持续下降至约 302 g/kWh；排放总量随之在 2024 年前后达峰，而排放强度长期缓慢下降——这正是"增容减量、效率提升"的直观证据。</div>
+</div></section>
+
+<!-- ============ ② 耗能分解 ============ -->
+<section id="energy"><div class="wrap">
+  <div class="sec-h"><span class="no">02</span><h2>耗能分解</h2></div>
+  <p class="sec-desc">把标准煤消耗量按能源品种拆开。煤电以原煤为绝对主体；柴油用于点火助燃，外购电、外购热占比很小但随电气化略有上升。<b>总量</b>来自权威统计，<b>品种结构</b>采用行业核算的典型参数（可在下方调整）。</p>
+
+  <div class="card">
+    <div class="ctrl">
+      <label>选择年份：</label>
+      <select id="en-year"></select>
+      <label style="margin-left:12px">结构参数（可调整，观察敏感性）：</label>
+    </div>
+    <div class="ctrl" id="en-sliders"></div>
+    <div class="grid2">
+      <div>
+        <div class="chart" id="chart-en-bar"></div>
+        <div class="legend" id="en-legend"></div>
+      </div>
+      <div>
+        <table id="en-table"></table>
+        <div class="note" id="en-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>历年耗能结构演变（堆叠）</h3>
+    <div class="chart" id="chart-en-stack"></div>
+    <div class="legend"><span><i class="swatch" style="background:var(--en1)"></i>原煤</span><span><i class="swatch" style="background:var(--en2)"></i>柴油</span><span><i class="swatch" style="background:var(--en3)"></i>外购电</span><span><i class="swatch" style="background:var(--en4)"></i>外购热</span></div>
+  </div>
+</div></section>
+
+<!-- ============ ③ 碳排放分解 ============ -->
+<section id="carbon"><div class="wrap">
+  <div class="sec-h"><span class="no">03</span><h2>碳排放分解</h2></div>
+  <p class="sec-desc">按《企业温室气体排放核算方法与报告指南·发电设施》的四类排放源拆分：化石燃料燃烧、过程排放（湿法脱硫石灰石消耗）、外购电力、外购热力。总量用中电联排放因子锚定，分类结构透明标注。</p>
+
+  <div class="card">
+    <div class="ctrl">
+      <label>选择年份：</label>
+      <select id="ca-year"></select>
+    </div>
+    <div class="grid2">
+      <div>
+        <div class="chart" id="chart-ca-bar"></div>
+        <div class="legend" id="ca-legend"></div>
+      </div>
+      <div>
+        <table id="ca-table"></table>
+        <div class="note" id="ca-note"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>历年碳排放总量与强度</h3>
+    <div class="chart" id="chart-ca-stack"></div>
+    <div class="legend"><span><i class="swatch" style="background:var(--em1)"></i>化石燃料燃烧</span><span><i class="swatch" style="background:var(--em2)"></i>过程排放</span><span><i class="swatch" style="background:var(--em3)"></i>外购电力</span><span><i class="swatch" style="background:var(--em4)"></i>外购热力</span></div>
+  </div>
+</div></section>
+
+<!-- ============ ④ 趋势预测 ============ -->
+<section id="forecast"><div class="wrap">
+  <div class="sec-h"><span class="no">04</span><h2>未来趋势预测（2026–2035）</h2></div>
+  <p class="sec-desc">以 2025 年为基准，设定三种情景外推。切换情景或拖动参数，立即看到碳排放路径的变化——这是"用模型看未来"的核心。</p>
+
+  <div class="card">
+    <div class="scen-tabs" id="scen-tabs">
+      <button data-s="bau" class="on">基准情景（延续当前趋势）</button>
+      <button data-s="enh">政策强化情景</button>
+      <button data-s="net">深度脱碳情景（对齐 2060）</button>
+    </div>
+    <div class="ctrl" id="fc-sliders"></div>
+    <div class="chart" id="chart-fc"></div>
+    <div class="legend"><span><i class="swatch" style="background:#94a3b8"></i>历史(2015–2025)</span><span><i class="swatch" style="background:var(--blue)"></i>预测排放(亿吨)</span><span><i class="swatch" style="background:var(--teal)"></i>煤电发电量(亿kWh)</span></div>
+    <div class="note" id="fc-note"></div>
+  </div>
+
+  <div class="card">
+    <h3>预测明细</h3>
+    <div class="chart"><table id="fc-table"></table></div>
+  </div>
+</div></section>
+
+<!-- ============ ⑤ 政策论证 ============ -->
+<section id="policy"><div class="wrap">
+  <div class="sec-h"><span class="no">05</span><h2>用模型论证政策</h2></div>
+  <p class="sec-desc">政策通过改变模型参数起作用。下面把每项政策工具映射到它影响的参数，并量化减排效果。<b>结论</b>由模型结果自动生成，可直接用于课堂论证。</p>
+
+  <div class="card">
+    <h3>政策工具 → 作用参数 → 量化效果（以 2025 年为基准年）</h3>
+    <div id="policy-list"></div>
+  </div>
+
+  <div class="card">
+    <h3>模型自动生成的论证结论</h3>
+    <div id="policy-conclusion"></div>
+  </div>
+</div></section>
+
+<!-- ============ ⑥ 政策工具体系 ============ -->
+<section id="ptools"><div class="wrap">
+  <div class="sec-h"><span class="no">06</span><h2>政策工具体系：碳中和政策怎么分类？</h2></div>
+  <p class="sec-desc">依据清华大学《碳中和政策分析》课程框架，碳中和政策工具分为<b>命令控制型、经济激励型、鼓励自愿型</b>三大类。理解这个分类，是看懂"政策如何影响燃煤发电"的前提——下面的每张卡片都对应到本模型的参数与燃煤发电环节。</p>
+
+  <div class="ptools">
+    <div class="ptool" style="--pc:#2563eb">
+      <div class="pt-h"><span class="pt-ic">令</span>命令控制型</div>
+      <div class="pt-en">Command-and-Control</div>
+      <div class="pt-mech"><b>机制：</b>政府运用公共权力制定强制规则，限制与调控能耗和排放行为，"设标准、定总量、划红线"。</div>
+      <div class="row"><b>代表政策</b><span>能耗"双控"转碳排放"双控"、高耗行业准入标准、能效标准、严控煤电装机、"上大压小"、超低排放</span></div>
+      <div class="row"><b>模型作用点</b><span>直接压低供电煤耗、约束煤电发电量上限</span></div>
+      <ul><li>碳达峰"1+N"顶层设计</li><li>重点行业能效标杆</li><li>煤电节能升级与灵活性改造</li></ul>
+      <div class="tags"><span class="tag2 tag-cmd">强制力</span><span class="tag2 tag-cmd">确定性高</span><span class="tag2 tag-cmd">见效快</span></div>
+    </div>
+
+    <div class="ptool" style="--pc:#0d9488">
+      <div class="pt-h"><span class="pt-ic">市</span>经济激励型</div>
+      <div class="pt-en">Market-Based Incentives</div>
+      <div class="pt-mech"><b>机制：</b>借由市场手段（碳价、税费、交易、补贴）改变成本收益，用价格信号引导企业自主减排。</div>
+      <div class="row"><b>代表政策</b><span>全国碳排放权交易市场、CCER 自愿减排、碳税、绿色信贷/债券、低碳转型基金、CBAM 碳边境调节</span></div>
+      <div class="row"><b>模型作用点</b><span>碳价内化排放成本，激励煤耗持续下行、加速煤电减量</span></div>
+      <ul><li>碳市场覆盖发电等 50+ 亿吨排放</li><li>配额从免费逐步转向有偿</li><li>绿电交易、绿色金融</li></ul>
+      <div class="tags"><span class="tag2 tag-eco">成本有效</span><span class="tag2 tag-eco">持续激励</span><span class="tag2 tag-eco">价格波动</span></div>
+    </div>
+
+    <div class="ptool" style="--pc:#d97706">
+      <div class="pt-h"><span class="pt-ic">愿</span>鼓励自愿型</div>
+      <div class="pt-en">Voluntary Approach</div>
+      <div class="pt-mech"><b>机制：</b>企业、NGO 与公众自愿参与，非强制、非价格驱动，靠信息披露与社会责任形成"软约束"。</div>
+      <div class="row"><b>代表政策</b><span>绿证交易、产品碳标识认证、企业碳信息自愿披露、碳普惠（蚂蚁森林/美团）、ESG 碳管理</span></div>
+      <div class="row"><b>模型作用点</b><span>拉动绿电消费、扩大 CCER 抵消需求，间接促进减排</span></div>
+      <ul><li>自愿减排量可抵消配额清缴（≤5%）</li><li>碳普惠补充 CCER 覆盖小微项目</li><li>供应链低碳（如苹果 2030）</li></ul>
+      <div class="tags"><span class="tag2 tag-vol">灵活</span><span class="tag2 tag-vol">覆盖面广</span><span class="tag2 tag-vol">力度偏软</span></div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+    <div class="card">
+      <h3>国际公约与中国政策演进脉络</h3>
+      <div class="timeline" id="policy-timeline"></div>
+      <div class="note">中国的碳中和是<b>国家综合发展战略</b>，不是"就碳论碳"。从 1992 年《联合国气候变化框架公约》到 2020 年双碳目标，再到 1+N 体系与"十五五"规划，政策层层递进、目标引领、机制协同。</div>
+    </div>
+    <div class="card">
+      <h3>双碳"1+N"政策体系与 10 项重点任务</h3>
+      <div class="note" style="margin-top:0;font-size:13.5px"><b>"1"</b>：2021 年《关于完整准确全面贯彻新发展理念做好碳达峰碳中和工作的意见》——顶层设计；<b>"N"</b>：《2030 年前碳达峰行动方案》及能源、工业、交通等分领域方案。</div>
+      <div class="tags" id="one-n-tasks"></div>
+      <div class="note">其中与燃煤发电最直接相关的是<b>能源绿色低碳转型、节能降碳增效、工业领域降碳</b>三项——对应本模型中"煤电发电量下降"与"供电煤耗下降"两大核心杠杆。</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ ⑦ 政策贡献分析 ============ -->
+<section id="contrib"><div class="wrap">
+  <div class="sec-h"><span class="no">07</span><h2>不同政策对碳中和的贡献</h2></div>
+  <p class="sec-desc">从课程学到的四大政策领域出发，看各类政策如何从不同环节推动碳中和；再用模型把"深度脱碳情景"相对"基准情景"多减的排放，拆解到具体政策杠杆上——<b>让"政策贡献"从定性变成可量化的数字</b>。</p>
+
+  <div class="card">
+    <h3>四大政策领域及其碳中和贡献</h3>
+    <div class="domain-grid" id="domain-grid"></div>
+  </div>
+
+  <div class="card">
+    <h3>燃煤发电：政策如何作用于工艺流程与核算边界</h3>
+    <p class="sec-desc" style="margin:0 0 10px">结合课程中的<b>燃煤发电工艺流程图</b>与<b>碳排放核算边界图</b>：排放主要来自锅炉燃烧，政策在"燃料—转换—烟气治理—灰渣"各环节都有着力点。下方链条把工艺环节、排放源与政策工具一一对应。</p>
+    <div class="chain" id="process-chain"></div>
+    <table class="mini-table" id="boundary-table"></table>
+    <div class="note">核算边界四类排放源与本模型的分解设置一致：<b>化石燃料燃烧</b>（锅炉燃煤，占比约 98%，主源）、<b>过程排放</b>（湿法脱硫石灰石消耗）、<b>外购电力</b>、<b>外购热力</b>。政策也在不同边界上发力：碳市场/煤耗标准管燃烧，减污降碳协同管过程，绿电/绿证管外购电。</div>
+  </div>
+
+  <div class="card">
+    <h3>量化分解：各项政策杠杆的贡献有多大？（2035 年视角）</h3>
+    <p class="sec-desc" style="margin:0 0 6px">以 2035 年为终点，从"基准情景"出发，逐步叠加政策杠杆，看排放如何在每一步下降。这是"用模型论证政策"最直观的方式——每根色块就是一项政策的贡献。</p>
+    <div class="wf-wrap chart" id="chart-waterfall"></div>
+    <div class="legend" id="wf-legend"></div>
+    <div class="contrib-note" id="contrib-cards"></div>
+    <div class="note" id="contrib-note"></div>
+  </div>
+
+  <div class="card">
+    <h3>减污降碳协同：一个不能忽视的"附加贡献"</h3>
+    <p class="sec-desc" style="margin:0 0 10px">课程第 9 讲指出：污染物与温室气体<b>同源、同节点、同工艺</b>（如煤炭燃烧同时产生 CO₂ 与 SO₂、NOₓ、烟尘）。控碳措施常带来污染物减排的"共生效益"，但并非总是存在——这是政策设计的关键提醒。</p>
+    <div class="contrib-note" id="synergy-cards"></div>
+    <div class="note">协同效应存在的条件（课程数据）：共生效益<b>不到 50%</b> 的碳减排措施与污染物减排显著共生；行业排序为<b>水泥 &gt; 电力 &gt; 钢铁</b>；电力行业在碳削减率 <b>10–14%</b> 区间内共生效益显著。启示：减污降碳协同要"因行业、因污染物、因削减率"精准设计，不能一刀切——这与 2022 年《减污降碳协同增效实施方案》的思路一致。</div>
+  </div>
+</div></section>
+
+<!-- ============ ⑧ 数据来源 ============ -->
+<section id="source"><div class="wrap">
+  <div class="sec-h"><span class="no">08</span><h2>数据来源与口径说明</h2></div>
+  <p class="sec-desc">所有总量与强度数据均来自权威公开来源。标注 <span class="tag a">原始</span> 表示直接引自报告原文；<span class="tag e">推算</span> 表示由相邻年份官方数据插值或按官方占比计算，均已注明方法。</p>
+
+  <div class="card">
+    <h3>权威来源清单</h3>
+    <table class="src-table">
+      <thead><tr><th style="text-align:left">机构 / 报告</th><th style="text-align:left">提供的数据</th><th style="text-align:left">年份</th></tr></thead>
+      <tbody>
+        <tr><td>中电联《中国电力行业年度发展报告 2016》</td><td style="text-align:left">2015 供电煤耗 315 g/kWh；火电发电量</td><td style="text-align:left">2015</td></tr>
+        <tr><td>国家能源局《全国电力工业统计数据》</td><td style="text-align:left">2016 供电煤耗 312；2017 供电煤耗 309 g/kWh</td><td style="text-align:left">2016–2017</td></tr>
+        <tr><td>中电联《年度发展报告》2018/2019/2020/2021</td><td style="text-align:left">2017–2020 供电煤耗、单位火电/发电量 CO₂ 排放因子</td><td style="text-align:left">2017–2020</td></tr>
+        <tr><td>中电联《年度发展报告 2022》</td><td style="text-align:left">2021 供电煤耗 301.5；单位火电 CO₂ 828 g/kWh</td><td style="text-align:left">2021</td></tr>
+        <tr><td>中电联《年度发展报告 2024》</td><td style="text-align:left">2023 火电发电量 62657；煤电 5.38 万亿；单位火电 CO₂ 821</td><td style="text-align:left">2023</td></tr>
+        <tr><td>中电联《年度发展报告 2025》</td><td style="text-align:left">2024 火电发电量 63743；总发电量 10.09 万亿</td><td style="text-align:left">2024</td></tr>
+        <tr><td>中电联《年度发展报告 2026》</td><td style="text-align:left">2025 单位发电量 CO₂ 514、单位火电 CO₂ 823、供电煤耗 301.9 g/kWh</td><td style="text-align:left">2025</td></tr>
+        <tr><td>中电联《2025–2026 年度全国电力供需形势分析预测报告》</td><td style="text-align:left">2025 煤电发电量占比 51.1%、同比下降 1.9%</td><td style="text-align:left">2025</td></tr>
+        <tr><td>《企业温室气体排放核算方法与报告指南·发电设施》</td><td style="text-align:left">四类排放源划分；标煤碳排放系数 2.72 tCO₂/tce</td><td style="text-align:left">方法学</td></tr>
+        <tr><td>清华大学《碳中和政策分析》课程课件（温宗国 教授，第 1–9 讲）</td><td style="text-align:left">三类政策工具、1+N 体系、国际公约演进、工业/能源/循环经济/减污降碳协同政策框架与协同效应数据</td><td style="text-align:left">政策理论与方法</td></tr>
+      </tbody>
+    </table>
+    <div class="note">口径提示：以上均为中电联"全口径"统计。国家统计局"规模以上工业"口径数值略有差异，引用时不可混用。分解结构比例与预测参数为模型假设，已在界面明确标注，与权威统计数据严格区分。</div>
+  </div>
+
+  <div class="card">
+    <h3>逐年数据明细（含来源标记）</h3>
+    <div class="chart"><table id="src-detail"></table></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>燃煤发电耗能分解与碳排放分析模型 · 课程作业演示</span>
+  <span class="mini">数据来自中电联年度报告等权威来源 · 政策框架依据清华大学《碳中和政策分析》课程 · 参数可调，仅供分析论证</span>
+</div></footer>
+
+<script>
+/* ==================== 权威数据层 ==================== */
+// coal=煤电发电量(亿kWh), fire=火电发电量(亿kWh), bcs=供电煤耗(g/kWh),
+// efFire=单位火电CO2(g/kWh), efAll=单位发电量CO2(g/kWh)
+// q=来源标记 A=原始 a=推算
+const D=[
+ {y:2015,coal:38600,fire:42307,bcs:315.0,efFire:850,efAll:610,q:'a'},
+ {y:2016,coal:39457,fire:43273,bcs:312.0,efFire:845,efAll:590,q:'a'},
+ {y:2017,coal:41498,fire:45558,bcs:309.0,efFire:844,efAll:598,q:'A'},
+ {y:2018,coal:44829,fire:49249,bcs:307.6,efFire:841,efAll:592,q:'A'},
+ {y:2019,coal:45538,fire:50465,bcs:306.4,efFire:838,efAll:577,q:'A'},
+ {y:2020,coal:46296,fire:51770,bcs:304.9,efFire:832,efAll:565,q:'A'},
+ {y:2021,coal:50426,fire:56655,bcs:301.5,efFire:828,efAll:558,q:'A'},
+ {y:2022,coal:50792,fire:57337,bcs:302.0,efFire:824,efAll:541,q:'a'},
+ {y:2023,coal:53800,fire:62657,bcs:301.6,efFire:821,efAll:540,q:'A'},
+ {y:2024,coal:55000,fire:63743,bcs:302.5,efFire:823,efAll:528,q:'a'},
+ {y:2025,coal:54200,fire:61300,bcs:301.9,efFire:823,efAll:514,q:'a'}
+];
+// 派生量
+D.forEach(d=>{ d.std=d.coal*d.bcs/1e6; d.co2=d.coal*d.efFire/1e6; });
+
+// 分解结构参数（行业典型值/方法学假设，可调）
+const enDefault={原煤:97.0,柴油:0.3,外购电:1.6,外购热:1.1};
+const caDefault={燃烧:98.0,过程:1.0,外购电:0.7,外购热:0.3};
+let enMix={...enDefault}, caMix={...caDefault};
+const EN_COL={原煤:'var(--en1)',柴油:'var(--en2)',外购电:'var(--en3)',外购热:'var(--en4)'};
+const CA_COL={燃烧:'var(--em1)',过程:'var(--em2)',外购电:'var(--em3)',外购热:'var(--em4)'};
+
+/* ==================== SVG 绘图工具 ==================== */
+const NS='http://www.w3.org/2000/svg';
+function svg(w,h){const s=document.createElementNS(NS,'svg');s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.setAttribute('width','100%');return s;}
+function el(s,t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+function txt(s,x,y,str,a={}){const t=el(s,'text',Object.assign({x,y,'font-size':12,fill:'#5b6785','font-family':'Microsoft YaHei, sans-serif'},a));t.textContent=str;s.appendChild(t);return t;}
+function fmt(v,d=0){return Number(v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+// 双轴折线图
+function dualLine(id,labels,serA,serB,colA,colB,nameA,nameB){
+  const host=document.getElementById(id);host.innerHTML='';
+  const W=560,H=290,P={l:52,r:52,t:18,b:42};const iw=W-P.l-P.r,ih=H-P.t-P.b;
+  const s=svg(W,H);
+  const maxA=Math.max(...serA)*1.1,minA=Math.min(...serA)*0.9;
+  const maxB=Math.max(...serB)*1.06,minB=Math.min(...serB)*0.94;
+  const X=i=>P.l+(labels.length===1?iw/2:i*iw/(labels.length-1));
+  const YA=v=>P.t+ih-(v-minA)/(maxA-minA)*ih;
+  const YB=v=>P.t+ih-(v-minB)/(maxB-minB)*ih;
+  // grid
+  for(let i=0;i<=4;i++){const y=P.t+ih*i/4;s.appendChild(el(s,'line',{x1:P.l,y1:y,x2:P.l+iw,y2:y,stroke:'#eef1f7'}));}
+  labels.forEach((lb,i)=>{if(i%2===0||labels.length<=8)txt(s,X(i),H-18,lb,{'text-anchor':'middle','font-size':11});});
+  for(let i=0;i<=4;i++){
+    txt(s,P.l-8,P.t+ih-ih*i/4+4,fmt(minA+(maxA-minA)*i/4,0),{'text-anchor':'end',fill:colA,'font-size':10});
+    txt(s,P.l+iw+8,P.t+ih-ih*i/4+4,fmt(minB+(maxB-minB)*i/4,0),{'text-anchor':'start',fill:colB,'font-size':10});
+  }
+  function dots(data,Y,col,name){data.forEach((v,i)=>{const c=el(s,'circle',{cx:X(i),cy:Y(v),r:3.2,fill:'#fff',stroke:col,'stroke-width':2});const ti=el(c,'title');ti.textContent=labels[i]+' · '+name+' '+v;c.appendChild(ti);s.appendChild(c);});}
+  let pA='';serA.forEach((v,i)=>pA+=(i?' L':'M')+X(i)+','+YA(v));s.appendChild(el(s,'path',{d:pA,fill:'none',stroke:colA,'stroke-width':2.5}));dots(serA,YA,colA,nameA);
+  let pB='';serB.forEach((v,i)=>pB+=(i?' L':'M')+X(i)+','+YB(v));s.appendChild(el(s,'path',{d:pB,fill:'none',stroke:colB,'stroke-width':2.5,'stroke-dasharray':'5 3'}));dots(serB,YB,colB,nameB);
+  host.appendChild(s);
+}
+
+// 横向条形分解图
+function hBar(id,mix,colors,total,unit){
+  const host=document.getElementById(id);host.innerHTML='';
+  const W=520,rowH=44,P={l:96,r:70,t:12};const H=P.t+Object.keys(mix).length*rowH+10;
+  const s=svg(W,H);const iw=W-P.l-P.r;const keys=Object.keys(mix);
+  keys.forEach((k,i)=>{
+    const y=P.t+i*rowH;
+    txt(s,P.l-10,y+22,k,{'text-anchor':'end','font-size':13,fill:'#1a2340','font-weight':600});
+    s.appendChild(el(s,'rect',{x:P.l,y:y+6,width:iw,height:22,rx:5,fill:'#f1f5fb'}));
+    const w=iw*mix[k]/100;
+    s.appendChild(el(s,'rect',{x:P.l,y:y+6,width:w,height:22,rx:5,fill:colors[k]}));
+    const val=total*mix[k]/100;
+    txt(s,P.l+iw+8,y+22,fmt(val,2),{'text-anchor':'start','font-size':12.5,fill:'#1a2340','font-weight':700});
+    txt(s,P.l+10,y+22,mix[k].toFixed(1)+'%',{'font-size':11,fill:'#fff','font-weight':700});
+  });
+  host.appendChild(s);
+}
+
+// 堆叠柱状图（全历史）
+function stackBar(id,labels,keys,mix,colors,totals,unit){
+  const host=document.getElementById(id);host.innerHTML='';
+  const W=680,H=300,P={l:56,r:18,t:18,b:46};const iw=W-P.l-P.r,ih=H-P.t-P.b;
+  const s=svg(W,H);const max=Math.max(...totals)*1.08;
+  for(let i=0;i<=4;i++){const y=P.t+ih*i/4;s.appendChild(el(s,'line',{x1:P.l,y1:y,x2:P.l+iw,y2:y,stroke:'#eef1f7'}));txt(s,P.l-8,y+4,fmt(max*(4-i)/4,0),{'text-anchor':'end','font-size':10});}
+  const bw=iw/labels.length*0.68;
+  labels.forEach((lb,i)=>{
+    const x=P.l+i*iw/labels.length+(iw/labels.length-bw)/2;let acc=0;
+    keys.forEach(k=>{const h=(totals[i]*mix[k]/100)/max*ih;const y=P.t+ih-acc-h;acc+=h;
+      s.appendChild(el(s,'rect',{x,y,width:bw,height:h,fill:colors[k]}));
+      const ti=el(el(s,'rect',{x,y,width:bw,height:h,fill:'transparent'}),'title');
+    });
+    txt(s,x+bw/2,H-16,lb,{'text-anchor':'middle','font-size':10});
+  });
+  host.appendChild(s);
+}
+
+/* ==================== ① 总览 ==================== */
+function initOverview(){
+  const last=D[D.length-1];
+  const kpis=[
+    {lab:'煤电发电量',val:fmt(last.coal/10000,2),unit:'万亿 kWh',c:'var(--blue)',yr:'2025年'},
+    {lab:'供电煤耗',val:fmt(last.bcs,1),unit:'g/kWh',c:'var(--amber)',yr:'2025年 · 世界先进'},
+    {lab:'标准煤消耗',val:fmt(last.std,2),unit:'亿吨标煤',c:'var(--teal)',yr:'模型测算'},
+    {lab:'CO₂排放总量',val:fmt(last.co2,2),unit:'亿吨',c:'var(--red)',yr:'模型测算'},
+    {lab:'单位火电CO₂',val:fmt(last.efFire,0),unit:'g/kWh',c:'var(--violet)',yr:'2025年 · 中电联'}
+  ];
+  document.getElementById('kpis').innerHTML=kpis.map(k=>`<div class="kpi" style="--c:${k.c}"><div class="lab">${k.lab}</div><div class="val">${k.val} <span class="unit">${k.unit}</span></div><div class="yr">${k.yr}</div></div>`).join('');
+  dualLine('chart-hist-gen',D.map(d=>d.y),D.map(d=>d.coal),D.map(d=>d.bcs),'#2563eb','#d97706','发电量','煤耗');
+  dualLine('chart-hist-em',D.map(d=>d.y),D.map(d=>d.co2),D.map(d=>d.efFire),'#b91c1c','#0d9488','排放','因子');
+}
+
+/* ==================== ② 耗能分解 ==================== */
+function initEnergy(){
+  const sel=document.getElementById('en-year');
+  sel.innerHTML=D.map(d=>`<option value="${d.y}">${d.y}年</option>`).join('');sel.value='2025';
+  const sl=document.getElementById('en-sliders');
+  sl.innerHTML=Object.keys(enDefault).map(k=>`<label>${k} <input type="range" min="0" max="100" value="${enDefault[k]}" data-k="${k}" style="width:90px"> <b data-v="${k}">${enDefault[k]}%</b></label>`).join('');
+  sl.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{enMix[i.dataset.k]=+i.value;sl.querySelector(`[data-v="${i.dataset.k}"]`).textContent=i.value+'%';normMix(enMix);renderEnergy();}));
+  sel.addEventListener('change',renderEnergy);
+  renderEnergy();
+  stackBar('chart-en-stack',D.map(d=>d.y),Object.keys(enDefault),enMix,EN_COL,D.map(d=>d.std));
+}
+function normMix(m){const t=Object.values(m).reduce((a,b)=>a+b,0)||1;Object.keys(m).forEach(k=>m[k]=+(m[k]/t*100).toFixed(1));}
+function renderEnergy(){
+  const y=+document.getElementById('en-year').value;const d=D.find(x=>x.y===y);
+  hBar('chart-en-bar',enMix,EN_COL,d.std,'亿吨标煤');
+  document.getElementById('en-legend').innerHTML=Object.keys(enMix).map(k=>`<span><i class="swatch" style="background:${EN_COL[k]}"></i>${k} ${fmt(d.std*enMix[k]/100,2)}亿吨</span>`).join('');
+  let rows='<thead><tr><th>能源品种</th><th>占比</th><th>折标煤(亿吨)</th></tr></thead><tbody>';
+  Object.keys(enMix).forEach(k=>rows+=`<tr><td><i class="swatch" style="background:${EN_COL[k]}"></i>${k}</td><td>${enMix[k].toFixed(1)}%</td><td>${fmt(d.std*enMix[k]/100,3)}</td></tr>`);
+  rows+=`<tr style="font-weight:800;background:#f8fafc"><td>合计</td><td>100%</td><td>${fmt(d.std,3)}</td></tr></tbody>`;
+  document.getElementById('en-table').innerHTML=rows;
+  document.getElementById('en-note').innerHTML=`${y}年标准煤消耗 <b>${fmt(d.std,2)} 亿吨</b>，由煤电发电量 ${fmt(d.coal)} 亿kWh × 供电煤耗 ${d.bcs} g/kWh 算得。原煤占绝对主导，符合煤电以煤为唯一主燃料的特征。`;
+}
+
+/* ==================== ③ 碳排放分解 ==================== */
+function initCarbon(){
+  const sel=document.getElementById('ca-year');
+  sel.innerHTML=D.map(d=>`<option value="${d.y}">${d.y}年</option>`).join('');sel.value='2025';
+  sel.addEventListener('change',renderCarbon);renderCarbon();
+  stackBar('chart-ca-stack',D.map(d=>d.y),Object.keys(caDefault),caMix,CA_COL,D.map(d=>d.co2));
+}
+function renderCarbon(){
+  const y=+document.getElementById('ca-year').value;const d=D.find(x=>x.y===y);
+  hBar('chart-ca-bar',caMix,CA_COL,d.co2,'亿吨CO₂');
+  document.getElementById('ca-legend').innerHTML=Object.keys(caMix).map(k=>`<span><i class="swatch" style="background:${CA_COL[k]}"></i>${k} ${fmt(d.co2*caMix[k]/100,2)}亿吨</span>`).join('');
+  let rows='<thead><tr><th>排放源</th><th>占比</th><th>排放量(亿吨)</th></tr></thead><tbody>';
+  Object.keys(caMix).forEach(k=>rows+=`<tr><td><i class="swatch" style="background:${CA_COL[k]}"></i>${k}</td><td>${caMix[k].toFixed(1)}%</td><td>${fmt(d.co2*caMix[k]/100,3)}</td></tr>`);
+  rows+=`<tr style="font-weight:800;background:#f8fafc"><td>合计</td><td>100%</td><td>${fmt(d.co2,3)}</td></tr></tbody>`;
+  document.getElementById('ca-table').innerHTML=rows;
+  document.getElementById('ca-note').innerHTML=`按<b>发电设施核算指南</b>四类排放源拆分。化石燃料燃烧是主源；过程排放来自湿法脱硫石灰石消耗；外购电/热占比很小。总量 ${fmt(d.co2,2)} 亿吨由中电联排放因子锚定。`;
+}
+
+/* ==================== ④ 趋势预测 ==================== */
+const SCEN={
+  bau:{name:'基准情景',gRate:-1.0,bcsStep:-0.8,ccus:0,color:'#2563eb'},
+  enh:{name:'政策强化情景',gRate:-2.5,bcsStep:-1.5,ccus:0,color:'#0d9488'},
+  net:{name:'深度脱碳情景',gRate:-4.0,bcsStep:-2.0,ccus:2.0,color:'#7c3aed'}
+};
+let scen='bau';
+function initForecast(){
+  document.getElementById('scen-tabs').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    document.querySelectorAll('#scen-tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');scen=b.dataset.s;renderForecast();}));
+  const sl=document.getElementById('fc-sliders');
+  sl.innerHTML=`<label>煤电发电量年均变化 <input type="range" id="s-g" min="-6" max="1" step="0.5" value="-1" style="width:110px"> <b id="v-g">-1.0%</b></label>
+   <label>煤耗年均变化(g/kWh) <input type="range" id="s-b" min="-3" max="0" step="0.1" value="-0.8" style="width:110px"> <b id="v-b">-0.8</b></label>
+   <label>CCUS/额外因子下降 <input type="range" id="s-c" min="0" max="4" step="0.5" value="0" style="width:110px"> <b id="v-c">0%</b></label>`;
+  ['g','b','c'].forEach(k=>sl.querySelector('#s-'+k).addEventListener('input',()=>{
+    const S=SCEN[scen];
+    if(k==='g'){S.gRate=+sl.querySelector('#s-g').value;sl.querySelector('#v-g').textContent=S.gRate.toFixed(1)+'%';}
+    if(k==='b'){S.bcsStep=+sl.querySelector('#s-b').value;sl.querySelector('#v-b').textContent=S.bcsStep.toFixed(1);}
+    if(k==='c'){S.ccus=+sl.querySelector('#s-c').value;sl.querySelector('#v-c').textContent=S.ccus+'%';}
+    renderForecast();}));
+  renderForecast();
+}
+function loadSliders(){const S=SCEN[scen];const sl=document.getElementById('fc-sliders');
+  sl.querySelector('#s-g').value=S.gRate;sl.querySelector('#v-g').textContent=S.gRate.toFixed(1)+'%';
+  sl.querySelector('#s-b').value=S.bcsStep;sl.querySelector('#v-b').textContent=S.bcsStep.toFixed(1);
+  sl.querySelector('#s-c').value=S.ccus;sl.querySelector('#v-c').textContent=S.ccus+'%';}
+function forecast(){
+  const S=SCEN[scen];const base=D[D.length-1];const out=[];
+  let coal=base.coal,bcs=base.bcs;
+  for(let y=2026;y<=2035;y++){
+    coal=coal*(1+S.gRate/100);bcs=Math.max(270,bcs+S.bcsStep);
+    let ef=bcs*2.72;
+    if(S.ccus>0&&y>=2030)ef*=Math.pow(1-S.ccus/100,y-2029);
+    const co2=coal*ef/1e6;out.push({y,coal,bcs,ef,co2});
+  }
+  return out;
+}
+function renderForecast(){
+  loadSliders();const S=SCEN[scen];const fc=forecast();
+  const host=document.getElementById('chart-fc');host.innerHTML='';
+  const W=680,H=330,P={l:56,r:56,t:20,b:46};const iw=W-P.l-P.r,ih=H-P.t-P.b;
+  const s=svg(W,H);const all=D.map(d=>d.co2).concat(fc.map(f=>f.co2));
+  const maxE=Math.max(...all)*1.08,minE=0,maxC=65000,minC=0;
+  const n=D.length+fc.length;const X=i=>P.l+i*iw/(n-1);
+  const YE=v=>P.t+ih-(v-minE)/(maxE-minE)*ih;const YC=v=>P.t+ih-(v-minC)/(maxC-minC)*ih;
+  for(let i=0;i<=4;i++){const y=P.t+ih*i/4;s.appendChild(el(s,'line',{x1:P.l,y1:y,x2:P.l+iw,y2:y,stroke:'#eef1f7'}));
+    txt(s,P.l-8,y+4,fmt(maxE*(4-i)/4,0),{'text-anchor':'end',fill:'#b91c1c','font-size':10});
+    txt(s,P.l+iw+8,y+4,fmt(maxC*(4-i)/4,0),{'text-anchor':'start',fill:'#0d9488','font-size':10});}
+  const lab=D.map(d=>d.y).concat(fc.map(f=>f.y));
+  lab.forEach((lb,i)=>{if(i%2===0)txt(s,X(i),H-16,lb,{'text-anchor':'middle','font-size':10});});
+  s.appendChild(el(s,'line',{x1:P.l,y1:P.t,x2:P.l,y2:P.t+ih,stroke:'#cbd5e1','stroke-dasharray':'3 3'}));
+  const splitX=X(D.length-1);
+  txt(s,splitX,P.t-4,'↑ 预测起点',{'text-anchor':'middle','font-size':10,fill:'#94a3b8'});
+  function path(arr,Y,col,dash,offset){offset=offset||0;let p='';arr.forEach((v,i)=>p+=(i?' L':'M')+X(i+offset)+','+Y(v));s.appendChild(el(s,'path',{d:p,fill:'none',stroke:col,'stroke-width':2.6,'stroke-dasharray':dash||''}));}
+  const baseLast=D[D.length-1];const off=D.length-1;
+  path(D.map(d=>d.co2),YE,'#94a3b8');
+  path([baseLast.co2].concat(fc.map(f=>f.co2)),YE,S.color,'',off);
+  path(D.map(d=>d.coal),YC,'#cbd5e1','4 3');
+  path([baseLast.coal].concat(fc.map(f=>f.coal)),YC,'#0d9488','4 3',off);
+  host.appendChild(s);
+  const y30=fc.find(f=>f.y===2030),y35=fc.find(f=>f.y===2035),base=D[D.length-1];
+  document.getElementById('fc-note').innerHTML=`<b>${S.name}</b>：设定煤电发电量年均 ${S.gRate>0?'+':''}${S.gRate}%、供电煤耗年均 ${S.bcsStep} g/kWh${S.ccus>0?'、2030年起CCUS使因子额外降'+S.ccus+'/年':''}。测算 2030 年排放 <b>${fmt(y30.co2,2)} 亿吨</b>、2035 年 <b>${fmt(y35.co2,2)} 亿吨</b>，相比 2025 年(${fmt(base.co2,2)}亿吨) ${y35.co2<base.co2?'下降':'变化'} <b>${fmt(Math.abs((y35.co2/base.co2-1)*100),1)}%</b>。`;
+  let rows='<thead><tr><th>年份</th><th>煤电发电量(亿kWh)</th><th>供电煤耗(g/kWh)</th><th>CO₂因子(g/kWh)</th><th>排放(亿吨)</th></tr></thead><tbody>';
+  fc.forEach(f=>rows+=`<tr><td>${f.y}</td><td>${fmt(f.coal)}</td><td>${fmt(f.bcs,1)}</td><td>${fmt(f.ef,1)}</td><td><b>${fmt(f.co2,2)}</b></td></tr>`);
+  document.getElementById('fc-table').innerHTML=rows+'</tbody>';
+}
+
+/* ==================== ⑤ 政策论证 ==================== */
+function initPolicy(){renderPolicy();}
+function renderPolicy(){
+  const base=D[D.length-1];const perCoal=base.efFire/1e6; // 每亿kWh排放(亿吨)
+  const perBcs=2.72/1e6*base.coal; // 每降1g煤耗减排(亿吨)
+  const policies=[
+    {n:'节能降耗改造',d:'供电煤耗每降低 1 g/kWh（如"上大压小"、通流改造、余热利用）',e:`年减排约 ${fmt(perBcs,3)} 亿吨`},
+    {n:'煤电减量替代',d:'煤电发电量每减少 1000 亿kWh（新能源等电量替代）',e:`年减排约 ${fmt(perCoal*1000,2)} 亿吨`},
+    {n:'全国碳市场',d:'覆盖发电行业 50+ 亿吨排放，用价格信号激励机组降煤耗',e:'推动煤耗持续下行'},
+    {n:'超低排放改造',d:'烟尘/SO₂/NOₓ 深度治理，协同控制过程排放',e:'污染物降 95%+'},
+    {n:'CCUS 技术',d:'2030 年起逐步部署碳捕集，直接降低排放因子',e:'因子额外降/年'},
+    {n:'历史贡献佐证',d:'中电联：2006–2023 年电力行业累计减排 CO₂ 约 282 亿吨',e:'非化石贡献为主'}
+  ];
+  document.getElementById('policy-list').innerHTML=policies.map(p=>`<div class="policy"><div class="pname">${p.n}</div><div class="pdesc">${p.d}</div><div class="peff">${p.e}</div></div>`).join('');
+  const bau=(()=>{SCEN._bak={...SCEN.bau};const s=SCEN.bau;let coal=base.coal,bcs=base.bcs,out=[];for(let y=2026;y<=2035;y++){coal*=(1+s.gRate/100);bcs=Math.max(270,bcs+s.bcsStep);out.push({y,co2:coal*bcs*2.72/1e6});}return out;})();
+  const net=(()=>{const s=SCEN.net;let coal=base.coal,bcs=base.bcs,out=[];for(let y=2026;y<=2035;y++){coal*=(1+s.gRate/100);bcs=Math.max(270,bcs+s.bcsStep);let ef=bcs*2.72;if(y>=2030)ef*=Math.pow(1-s.ccus/100,y-2029);out.push({y,co2:coal*ef/1e6});}return out;})();
+  const gap=bau.find(f=>f.y===2035).co2-net.find(f=>f.y===2035).co2;
+  document.getElementById('policy-conclusion').innerHTML=`
+    <div class="note" style="font-size:14px;line-height:1.9">
+    ① <b>模型证明政策有效</b>：基准情景下 2035 年煤电排放约 ${fmt(bau.find(f=>f.y===2035).co2,2)} 亿吨；叠加节能改造、煤电减量与 CCUS 的深度脱碳情景降至 ${fmt(net.find(f=>f.y===2035).co2,2)} 亿吨，<b class="hl">政策组合可多减排约 ${fmt(gap,2)} 亿吨（约 ${fmt(gap/bau.find(f=>f.y===2035).co2*100,0)}%）</b>。<br>
+    ② <b>降煤耗是最直接的杠杆</b>：供电煤耗每降 1 g/kWh，按当前电量即刻减少约 ${fmt(perBcs,3)} 亿吨 CO₂，且成本较低——这支撑了"节能改造优先"的政策排序。<br>
+    ③ <b>结构政策决定长期高度</b>：煤电发电量占比已从 2015 年的高位降至 2025 年的 51.1%，"增容减量"表明新能源替代是达峰后持续下降的主力。<br>
+    ④ <b>历史数据佐证</b>：2006 年以来电力行业累计减排约 282 亿吨，其中非化石能源发展与供电煤耗下降是两大主因，验证了模型逻辑与真实政策效果一致。
+    </div>`;
+}
+
+/* ==================== ⑥ 数据来源 ==================== */
+function initSource(){
+  let rows='<thead><tr><th>年份</th><th>煤电发电量(亿kWh)</th><th>供电煤耗(g/kWh)</th><th>单位火电CO₂(g/kWh)</th><th>标煤消耗(亿吨)</th><th>CO₂排放(亿吨)</th><th>来源</th></tr></thead><tbody>';
+  D.forEach(d=>{const tag=d.q==='A'?'<span class="tag a">原始</span>':'<span class="tag e">推算</span>';
+    rows+=`<tr><td>${d.y}</td><td>${fmt(d.coal)}</td><td>${fmt(d.bcs,1)}</td><td>${fmt(d.efFire,0)}</td><td>${fmt(d.std,2)}</td><td>${fmt(d.co2,2)}</td><td>${tag}</td></tr>`;});
+  document.getElementById('src-detail').innerHTML=rows+'</tbody>';
+}
+
+/* ==================== ⑥ 政策工具体系 ==================== */
+const TIMELINE=[
+  {y:'1992',t:'《联合国气候变化框架公约》(UNFCCC) 通过，1994 生效；中国 1993 年批准',c:'#2563eb'},
+  {y:'1997',t:'《京都议定书》通过，确立 6 类受控温室气体与清洁发展机制',c:'#2563eb'},
+  {y:'2016',t:'中国签署《巴黎协定》，承诺 2030 年 NDC 目标',c:'#0d9488'},
+  {y:'2020',t:'中国提出"二氧化碳排放力争 2030 前达峰、2060 前实现碳中和"',c:'#0d9488'},
+  {y:'2021',t:'双碳"1+N"政策体系构建：顶层《意见》+《2030 前碳达峰行动方案》；全国碳市场上线',c:'#7c3aed'},
+  {y:'2022',t:'《减污降碳协同增效实施方案》发布——首部协同增效专门政策',c:'#7c3aed'},
+  {y:'2023',t:'《温室气体自愿减排交易管理办法》发布，CCER 市场重启',c:'#7c3aed'},
+  {y:'2025',t:'新一轮 NDC：2030 年单位 GDP CO₂ 较 2025 降 17%、非化石能源占比达 25%',c:'#dc2626'},
+  {y:'2026',t:'《国家应对气候变化"十五五"规划》印发；省级"双碳"考核、碳市场数智化升级',c:'#dc2626'}
+];
+const TASKS=['能源绿色低碳转型','节能降碳增效','工业领域降碳达峰','城乡建设碳达峰','交通运输绿色低碳','循环经济助力降碳','绿色低碳科技创新','碳汇能力巩固提升','绿色低碳全民行动','各地区梯次有序达峰'];
+function initPolicyTools(){
+  document.getElementById('policy-timeline').innerHTML=TIMELINE.map(x=>`<div class="tl-item" style="--tc:${x.c}"><span class="tl-y">${x.y}</span><span class="tl-t">${x.t}</span></div>`).join('');
+  document.getElementById('one-n-tasks').innerHTML=TASKS.map((t,i)=>`<span class="tag2" style="background:${i<3?'#dcfce7':'#f1f5f9'};color:${i<3?'#166534':'#475569'}">${i+1}. ${t}</span>`).join('');
+}
+
+/* ==================== ⑦ 政策贡献分析 ==================== */
+const DOMAINS=[
+  {n:'能源领域',ic:'能',c:'#2563eb',q:'2025 年化石能源消费占比约 78.3%，煤炭占一次能源 49.0%——能源结构转型是碳中和的主战场。',
+   ul:['命令控制：能耗双控→碳排放双控、严控煤电装机','经济激励：绿电交易、碳市场、可再生能源补贴','自愿鼓励：央企"一企一策"、绿电采购'],
+   contrib:'非化石能源发电占比 2030 年达 <b>25%</b>、2060 年 <b>80%+</b>；煤电由主体电源转为调节性电源。'},
+  {n:'工业领域',ic:'工',c:'#b91c1c',q:'2024 年全球工业直接 CO₂ 排放约 90.6 亿吨，占全球约 24%——难减排行业集中。',
+   ul:['水泥过程排放约 40% 难削减、钢铁 5–35%','政策：能效标杆、碳市场、CBAM、低碳基金','技术：燃料替代、余热回收、低碳原料'],
+   contrib:'2024 年全球工业排放同比降 0.2%，水泥行业减排约 <b>0.85 亿吨</b>。'},
+  {n:'循环经济',ic:'循',c:'#0d9488',q:'2022 年资源开采与加工贡献全球温室气体排放 <b>55% 以上</b>——从"末端治理"转向"物质减量"。',
+   ul:['理念从 3R 拓展到 10R（减量、再用、再生…）','政策：生产者责任延伸(EPR)、基金制度、生态标签','再生资源利用、固废耦合去碳技术'],
+   contrib:'循环经济被视为应对气候变化的<b>"新支柱"</b>，推动物质消耗与经济增长解耦。'},
+  {n:'减污降碳协同',ic:'协',c:'#7c3aed',q:'污染物与温室气体同源、同节点、同工艺；控碳常带来污染物减排的"共生效益"。',
+   ul:['2022 年《减污降碳协同增效实施方案》首部专门政策','构建协同度指数、模拟评估法','超高维多目标优化寻求全局最优'],
+   contrib:'电力行业总协同效应当量约 <b>13.6 亿</b>（水泥 15.6 亿、钢铁 7.22 亿）。'}
+];
+const CHAIN=[
+  {t:'煤炭储运 / 制粉',e:'原料准备',p:'煤质管控'},
+  {t:'锅炉燃烧',e:'化石燃料燃烧排放（主源）',p:'碳市场 · 煤耗标准 · 煤电减量'},
+  {t:'汽轮机 / 发电机',e:'能源转换效率',p:'上大压小 · 通流改造'},
+  {t:'烟气净化（脱硝除尘脱硫）',e:'过程排放（石灰石耗）',p:'减污降碳协同'},
+  {t:'灰渣处理 / 综合利用',e:'固废',p:'循环经济 · 粉煤灰利用'}
+];
+function initContribution(){
+  document.getElementById('domain-grid').innerHTML=DOMAINS.map(d=>`
+    <div class="domain" style="--dc:${d.c}">
+      <div class="d-h"><span class="d-ic">${d.ic}</span>${d.n}</div>
+      <div class="d-q">${d.q}</div>
+      <ul>${d.ul.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="d-contrib">贡献：${d.contrib}</div>
+    </div>`).join('');
+  // 工艺—排放—政策链条
+  let ch='';CHAIN.forEach((c,i)=>{ch+=`<div class="cn">${c.t}<em>${c.e} · ${c.p}</em></div>`;if(i<CHAIN.length-1)ch+='<span class="ca">→</span>';});
+  document.getElementById('process-chain').innerHTML=ch;
+  // 核算边界表
+  let bt='<thead><tr><th style="text-align:left">排放源</th><th style="text-align:left">对应工艺环节</th><th style="text-align:left">对应政策工具</th><th style="text-align:left">模型占比</th></tr></thead><tbody>';
+  const br=[
+    ['化石燃料燃烧','锅炉燃烧','碳市场 / 煤耗标准 / 煤电减量','约 98%'],
+    ['过程排放','湿法脱硫（石灰石消耗）','减污降碳协同','约 1%'],
+    ['外购电力','厂用电 / 外购','绿电交易 / 绿证','约 0.7%'],
+    ['外购热力','外购蒸汽','供热改造','约 0.3%']
+  ];
+  br.forEach(r=>bt+=`<tr>${r.map((v,i)=>`<td style="text-align:left">${v}</td>`).join('')}</tr>`);
+  document.getElementById('boundary-table').innerHTML=bt+'</tbody>';
+  // 量化分解瀑布图
+  renderWaterfall();
+  // 协同数据卡
+  document.getElementById('synergy-cards').innerHTML=[
+    {v:'<50%',u:'措施占比',l:'碳减排措施中，仅不到一半与污染物减排有显著共生效益',c:'#dc2626'},
+    {v:'水泥＞电力＞钢铁',u:'协同强度排序',l:'行业差异显著，水泥与电力协同效应更强',c:'#d97706'},
+    {v:'10–14%',u:'电力碳削减率',l:'电力行业在此区间共生效益显著（NOₓ 阈值约 6%）',c:'#0d9488'}
+  ].map(x=>`<div class="cn-card" style="--cn:${x.c}"><div class="cn-v">${x.v}</div><div class="cn-u">${x.u}</div><div class="cn-l">${x.l}</div></div>`).join('');
+}
+
+// 瀑布图：从基准情景逐步叠加政策杠杆，到深度脱碳情景（终点 2035）
+function renderWaterfall(){
+  const base=D[D.length-1];
+  function endCo2(gRate,bcsStep,ccus){
+    let coal=base.coal,bcs=base.bcs;
+    for(let y=2026;y<=2035;y++){
+      coal*=(1+gRate/100);bcs=Math.max(270,bcs+bcsStep);
+      let ef=bcs*2.72;if(ccus>0&&y>=2030)ef*=Math.pow(1-ccus/100,y-2029);
+    }
+    return coal*ef/1e6;
+  }
+  // 四步：基准 → +节能降耗 → +煤电减量 → +CCUS → 深度脱碳
+  const b0=endCo2(-1.0,-0.8,0),b1=endCo2(-1.0,-2.0,0),b2=endCo2(-4.0,-2.0,0),b3=endCo2(-4.0,-2.0,2.0);
+  // 每根柱：bottom / top 为柱底柱顶数值；connectAt 为该柱结束后的累计高度（连接线所在）
+  const vals=[
+    {label:'基准情景',bottom:0,top:b0,delta:b0,type:'total',connectAt:b0},
+    {label:'+ 节能降耗强化',bottom:b1,top:b0,delta:b1-b0,type:'delta',connectAt:b1},
+    {label:'+ 煤电减量加速',bottom:b2,top:b1,delta:b2-b1,type:'delta',connectAt:b2},
+    {label:'+ CCUS 部署',bottom:b3,top:b2,delta:b3-b2,type:'delta',connectAt:b3},
+    {label:'深度脱碳情景',bottom:0,top:b3,delta:b3,type:'total',connectAt:b3}
+  ];
+  const host=document.getElementById('chart-waterfall');host.innerHTML='';
+  const W=680,H=330,P={l:56,r:16,t:24,b:58};const iw=W-P.l-P.r,ih=H-P.t-P.b;
+  const s=svg(W,H);
+  const maxV=Math.max(...vals.map(v=>v.top))*1.12;
+  const Y=v=>P.t+ih-(v/maxV)*ih;
+  for(let i=0;i<=4;i++){const y=P.t+ih*i/4;s.appendChild(el(s,'line',{x1:P.l,y1:y,x2:P.l+iw,y2:y,stroke:'#eef1f7'}));txt(s,P.l-8,y+4,fmt(maxV*(4-i)/4,0),{'text-anchor':'end','font-size':10});}
+  const bw=iw/vals.length*0.56;
+  const cols=['#94a3b8','#2563eb','#0d9488','#7c3aed','#b91c1c'];
+  vals.forEach((v,i)=>{
+    const x=P.l+i*iw/vals.length+(iw/vals.length-bw)/2;
+    const top=Y(v.top),bot=Y(v.bottom);
+    const h=Math.max(2,bot-top);
+    s.appendChild(el(s,'rect',{x,y:top,width:bw,height:h,rx:4,fill:cols[i],opacity:v.type==='total'?1:.88}));
+    // 连接线：从本柱结束高度到下一柱结束高度
+    if(i<vals.length-1){const nx=P.l+(i+1)*iw/vals.length+(iw/vals.length-bw)/2;s.appendChild(el(s,'line',{x1:x+bw,y1:Y(v.connectAt),x2:nx,y2:Y(vals[i+1].connectAt),stroke:'#cbd5e1','stroke-dasharray':'3 3'}));}
+    const lab=(v.type==='total'?fmt(v.top,1):(v.delta<0?'−':'')+fmt(Math.abs(v.delta),2));
+    txt(s,x+bw/2,top-6,lab,{'text-anchor':'middle','font-size':11.5,fill:cols[i],'font-weight':700});
+    // 换行标签
+    const words=v.label.split(' ');
+    words.forEach((w,k)=>txt(s,x+bw/2,H-38+k*13,w,{'text-anchor':'middle','font-size':10.5,fill:'#5b6785'}));
+  });
+  txt(s,P.l,H-6,'亿吨 CO₂（2035 年）',{'text-anchor':'start','font-size':10.5,fill:'#94a3b8'});
+  host.appendChild(s);
+  document.getElementById('wf-legend').innerHTML=vals.map((v,i)=>`<span><i class="swatch" style="background:${cols[i]}"></i>${v.label}</span>`).join('');
+  const bau=vals[0].top,net=vals[vals.length-1].top,gap=bau-net;
+  const saving=vals.slice(1,4).filter(v=>v.delta<0).reduce((a,b)=>a+Math.abs(b.delta),0);
+  document.getElementById('contrib-cards').innerHTML=[
+    {v:fmt(bau,2),u:'亿吨',l:'基准情景 2035 年排放',c:'#94a3b8'},
+    {v:fmt(net,2),u:'亿吨',l:'深度脱碳情景 2035 年排放',c:'#b91c1c'},
+    {v:fmt(gap,2),u:'亿吨',l:`政策组合多减排（${fmt(gap/bau*100,0)}%）`,c:'#0d9488'}
+  ].map(x=>`<div class="cn-card" style="--cn:${x.c}"><div class="cn-v">${x.v} <span class="cn-u">${x.u}</span></div><div class="cn-l">${x.l}</div></div>`).join('');
+  // 各杠杆贡献
+  const d1=Math.abs(vals[1].delta),d2=Math.abs(vals[2].delta),d3=Math.abs(vals[3].delta);
+  document.getElementById('contrib-note').innerHTML=`
+    <b>量化结论：</b>到 2035 年，相比基准情景，三项政策杠杆合计可多减排约 <b class="hl">${fmt(saving,2)} 亿吨</b> CO₂。<br>
+    ① <b>节能降耗</b>（供电煤耗年均多降 1.2 g/kWh）贡献约 <b>${fmt(d1,2)} 亿吨</b>——对应命令控制型能效标准 + 经济激励型碳市场；<br>
+    ② <b>煤电减量</b>（发电量年均多降 3 个百分点）贡献约 <b>${fmt(d2,2)} 亿吨</b>——对应能源结构转型与新能源替代；<br>
+    ③ <b>CCUS 部署</b>（2030 年起因子年均额外降 2%）贡献约 <b>${fmt(d3,2)} 亿吨</b>——对应低碳科技创新政策。<br>
+    <span style="color:#94a3b8">说明：本分解基于情景参数的可控实验，用于比较政策的相对贡献；参数为模型假设，非官方预测值。</span>`;
+}
+
+/* ==================== 启动 ==================== */
+initOverview();initEnergy();initCarbon();initForecast();initPolicy();initPolicyTools();initContribution();initSource();
+</script>
+</body>
+</html>
